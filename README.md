@@ -104,7 +104,19 @@ npx playwright test
 
 ---
 
-## Deploy to Google Cloud Run (`burnished-block-516205-i2`)
+## Deploy to Google Firebase Hosting or Cloud Run (`burnished-block-516205-i2`)
+
+### Option A: Firebase Hosting (Spark Free Plan — No Billing Account Required)
+`web/` mirrors the deterministic engine from `data/emission_factors.json` and supports optional session-only Google AI Studio / Maps API keys in the browser when hosted statically:
+
+```powershell
+Push-Location web ; npm run build ; Pop-Location
+firebase login
+firebase deploy --only hosting
+```
+
+### Option B: Google Cloud Run (Full FastAPI + Secret Manager + SPA)
+Requires an active GCP billing account linked to `burnished-block-516205-i2`:
 
 ```powershell
 gcloud config set project burnished-block-516205-i2
