@@ -6,13 +6,13 @@
 
 web
 
-Worst-Case Air is a responsive web application (React + TypeScript + Vite) backed by a Python FastAPI API deployed on Google Cloud Run (`burnished-block-516205-i2`).
+Worst-Case Air is a responsive web application (React + TypeScript + Vite) structured alongside a Python FastAPI backend (`backend/`) mirroring the `PWC5` layout and deployed on **Vercel** as a deterministic demo simulation MVP.
 
 ## Stack
 
-- **Web:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons, custom SVG telemetry visualizations.
+- **Web:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons, custom SVG telemetry visualizations, browser-side deterministic simulation engine (`data/emission_factors.json`).
 - **Backend:** Python, FastAPI, Pydantic v2, `google-genai` SDK, `httpx` (Google Maps Places/Geocoding + Google Air Quality API), deterministic PM2.5 simulation engine.
-- **Infra:** Google Cloud Run (serving FastAPI + built SPA), Google Secret Manager, Cloud Build.
+- **Infra:** Vercel (`web/dist` production deployment) + GitHub (`Shikhar-404exe/pw6`).
 
 ## Users
 

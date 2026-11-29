@@ -32,13 +32,13 @@ flowchart LR
 
 ---
 
-## Google-Only Stack
+## Tech Stack
 
-- **LLM (`google-genai` SDK):** `gemini-2.5-flash` (structured JSON parsing) + `gemini-2.5-pro` (bilingual grounded narration), supporting AI Studio API key or Vertex AI ADC.
-- **Location & Baseline:** Google Maps Platform (Geocoding + Places Autocomplete) & Google Air Quality API (`currentConditions:lookup`).
-- **Backend:** Python 3.12+ / FastAPI / Pydantic v2 with sliding-window rate limiting and graceful deterministic fallbacks when API keys are unconfigured.
-- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4 (custom SVG donut, 30-day exposure chart, CPCB AQI spectrum, Nixie-inspired telemetry readout, `EN / हिन्दी` toggle).
-- **Hosting & CI/CD:** Google Cloud Run + Cloud Build + Secret Manager (project `burnished-block-516205-i2`).
+- **LLM (`google-genai` SDK / Optional Live Keys):** `gemini-2.5-flash` (structured JSON parsing) + `gemini-2.5-pro` (bilingual grounded narration), with full deterministic fallback for zero-config demo simulation.
+- **Location & Baseline:** Google Maps Platform (Geocoding + Places Autocomplete) & Google Air Quality API (`currentConditions:lookup`), with labeled regional winter fallback.
+- **Backend:** Python 3.12+ / FastAPI / Pydantic v2 with sliding-window rate limiting.
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4 (custom SVG donut, 30-day exposure chart, CPCB AQI spectrum, Nixie-inspired telemetry readout, 3 demo presets, `EN / हिन्दी` toggle).
+- **Hosting:** **Vercel** (`web/dist` via `vercel.json`), mirroring `PWC5`'s `web/` + `backend/` + `docs/` layout.
 
 ---
 
@@ -58,10 +58,9 @@ pw6/
 │   │   ├── routers/simulate.py    # /api/health, /api/factors, /api/places/autocomplete, /api/simulate
 │   │   └── services/              # emission_model.py, parser_service.py, air_quality_service.py, narrator_service.py
 │   └── tests/                     # pytest unit & API tests
-├── web/                           # React + TypeScript + Vite + Tailwind v4 UI
+├── web/                           # React + TypeScript + Vite + Tailwind v4 UI + browser demo engine
 ├── tests/e2e/smoke.spec.ts        # Playwright + @axe-core/playwright accessibility & responsive checks
-├── Dockerfile                     # Multi-stage build (Vite dist + FastAPI)
-├── cloudbuild.yaml                # Cloud Build -> Artifact Registry -> Cloud Run
+├── vercel.json                    # Vercel Vite build & SPA rewrite config
 └── docs/demo-script.md            # 2-minute live walkthrough script
 ```
 
@@ -104,33 +103,18 @@ npx playwright test
 
 ---
 
-## Deploy to Google Firebase Hosting or Cloud Run (`burnished-block-516205-i2`)
+## Deploy to Vercel
 
-### Option A: Firebase Hosting (Spark Free Plan — No Billing Account Required)
-`web/` mirrors the deterministic engine from `data/emission_factors.json` and supports optional session-only Google AI Studio / Maps API keys in the browser when hosted statically:
-
-```powershell
-Push-Location web ; npm run build ; Pop-Location
-firebase login
-firebase deploy --only hosting
-```
-
-### Option B: Google Cloud Run (Full FastAPI + Secret Manager + SPA)
-Requires an active GCP billing account linked to `burnished-block-516205-i2`:
+`pw6` mirrors `PWC5`'s `web/` + `backend/` + `docs/` structure and deploys directly to **Vercel** via [`vercel.json`](vercel.json):
 
 ```powershell
-gcloud config set project burnished-block-516205-i2
-
-# Enable required Google Cloud services
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com airquality.googleapis.com geocoding-backend.googleapis.com places-backend.googleapis.com --quiet
-
-# Store API keys in Secret Manager (never commit keys)
-# echo -n "YOUR_GEMINI_KEY" | gcloud secrets create gemini-api-key --data-file=-
-# echo -n "YOUR_MAPS_KEY" | gcloud secrets create google-maps-api-key --data-file=-
-
-# Build & deploy directly from source
-gcloud run deploy worst-case-air --source . --region asia-south1 --allow-unauthenticated --quiet
+# Deploy production build to Vercel
+npx vercel --prod --yes
 ```
+
+- **Build command:** `cd web && npm install && npm run build`
+- **Output directory:** `web/dist`
+- **Demo Simulation Mode:** Runs zero-config using the deterministic model from [`data/emission_factors.json`](data/emission_factors.json) and 3 interactive demo presets, plus optional session-only `GEMINI_API_KEY` / `GOOGLE_MAPS_API_KEY` support in the UI.
 
 ---
 

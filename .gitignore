@@ -28,6 +28,9 @@ coverage/
 # Archived reference folder (never stage)
 PWC5/
 
+# Vercel local link metadata
+.vercel/
+
 # Large prebuilt Impeccable binaries
 .agent/skills/impeccable/scripts/bin/
 .gemini/skills/impeccable/scripts/bin/

@@ -195,6 +195,11 @@ export default function App() {
                 })
               }
               onLoadSample={handleLoadSample}
+              onSelectPreset={(text, location) => {
+                setRawText(text)
+                setLocationQuery(location)
+                void executeSimulation({ text, location, lang: language })
+              }}
             />
           </div>
 

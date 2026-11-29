@@ -5,6 +5,46 @@ export const SAMPLE_PROMPTS: Record<LanguageCode, string> = {
   hi: 'गुरुग्राम सेक्टर 56 में 30 फ्लैट, 28 परिवार, 45 कारें, 6 घरों में अंदर धूम्रपान, 2 DG सेट, 3 जगह लकड़ी से हीटिंग और बगल में निर्माण कार्य',
 }
 
+export const DEMO_PRESETS: Array<{
+  id: string
+  label_en: string
+  label_hi: string
+  location: string
+  text_en: string
+  text_hi: string
+}> = [
+  {
+    id: 'gurugram_society',
+    label_en: '30-FLAT SOCIETY',
+    label_hi: '30-फ्लैट सोसाइटी',
+    location: 'Gurugram Sector 56',
+    text_en:
+      'Society with 30 flats, 45 cars, 28 families, 6 smoke indoors, 2 DG sets, wood heating in 3 homes, construction next door in Gurugram Sector 56',
+    text_hi:
+      'गुरुग्राम सेक्टर 56 में 30 फ्लैट, 28 परिवार, 45 कारें, 6 घरों में अंदर धूम्रपान, 2 DG सेट, 3 जगह लकड़ी से हीटिंग और बगल में निर्माण कार्य',
+  },
+  {
+    id: 'severe_lane',
+    label_en: 'SEVERE WINTER LANE',
+    label_hi: 'गंभीर सर्दी गली',
+    location: 'Dwarka Sector 12, New Delhi',
+    text_en:
+      '40 flats, 38 families, 55 cars, 30 two wheelers, 3 DG sets, wood heating in 6 homes, 10 smoke indoors, heavy construction in Dwarka Sector 12',
+    text_hi:
+      'द्वारका सेक्टर 12 में 40 फ्लैट, 38 परिवार, 55 कारें, 30 बाइक, 3 DG सेट, 6 जगह लकड़ी जलाना, 10 घरों में धूम्रपान और भारी निर्माण कार्य',
+  },
+  {
+    id: 'clean_habits',
+    label_en: 'CLEAN HABITS MODEL',
+    label_hi: 'स्वच्छ आदत मॉडल',
+    location: 'Noida Sector 62',
+    text_en:
+      '30 flats, 28 families, 18 cars, 0 DG sets, 0 smoke indoors, 0 wood heating in Noida Sector 62',
+    text_hi:
+      'नोएडा सेक्टर 62 में 30 फ्लैट, 28 परिवार, 18 कारें, 0 DG सेट, 0 धूम्रपान और 0 लकड़ी हीटिंग',
+  },
+]
+
 export const UI_COPY = {
   en: {
     brand: 'WORST-CASE AIR',

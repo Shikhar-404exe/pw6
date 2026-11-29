@@ -1,7 +1,7 @@
 import { MapPin, Play, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { fetchPlaceSuggestions } from '../api/client'
-import { SAMPLE_PROMPTS, UI_COPY } from '../i18n/copy'
+import { DEMO_PRESETS, SAMPLE_PROMPTS, UI_COPY } from '../i18n/copy'
 import type { LanguageCode, PlaceSuggestion, ScenarioInput } from '../types/simulation'
 
 interface HeroInputProps {
@@ -16,6 +16,7 @@ interface HeroInputProps {
   onSubmitText: () => void
   onSubmitOverride: () => void
   onLoadSample: () => void
+  onSelectPreset: (text: string, location: string) => void
 }
 
 export function HeroInput({
@@ -30,6 +31,7 @@ export function HeroInput({
   onSubmitText,
   onSubmitOverride,
   onLoadSample,
+  onSelectPreset,
 }: HeroInputProps) {
   const t = UI_COPY[language]
   const [showQuickFill, setShowQuickFill] = useState(false)
@@ -288,6 +290,25 @@ export function HeroInput({
           Try: &ldquo;{SAMPLE_PROMPTS[language]}&rdquo;
         </p>
       )}
+
+      <div className="flex flex-wrap items-center gap-2" aria-label="Demo simulation presets">
+        <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-[#9ca3af] uppercase">
+          {language === 'hi' ? 'डेमो परिदृश्य:' : 'DEMO PRESETS:'}
+        </span>
+        {DEMO_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            onClick={() => {
+              const txt = language === 'hi' ? preset.text_hi : preset.text_en
+              onSelectPreset(txt, preset.location)
+            }}
+            className="hardware-btn-secondary cursor-pointer px-2.5 py-1.5 font-mono-tabular text-[11px] tracking-[0.08em] uppercase"
+          >
+            {language === 'hi' ? preset.label_hi : preset.label_en}
+          </button>
+        ))}
+      </div>
     </section>
   )
 }
