@@ -1,11 +1,13 @@
-import type { HealthStatus, LanguageCode } from '../types/simulation'
+import { KeyRound } from 'lucide-react'
 import { UI_COPY } from '../i18n/copy'
+import type { HealthStatus, LanguageCode } from '../types/simulation'
 
 interface TopBarProps {
   language: LanguageCode
   onToggleLanguage: (lang: LanguageCode) => void
   health: HealthStatus | null
   baselineMode?: 'google_air_quality' | 'regional_fallback'
+  onToggleApiKeys: () => void
 }
 
 export function TopBar({
@@ -13,6 +15,7 @@ export function TopBar({
   onToggleLanguage,
   health,
   baselineMode,
+  onToggleApiKeys,
 }: TopBarProps) {
   const t = UI_COPY[language]
   const isLive = baselineMode === 'google_air_quality' || Boolean(health?.maps_air_configured)
@@ -93,6 +96,16 @@ export function TopBar({
               हिन्दी
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleApiKeys}
+            className="hardware-btn-secondary inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 px-3 font-mono-tabular text-[11px] tracking-[0.12em] uppercase"
+            title="Configure optional Google Gemini & Air Quality API keys"
+          >
+            <KeyRound className="h-3.5 w-3.5 text-[#ffb259]" aria-hidden="true" />
+            <span className="hidden sm:inline">{language === 'hi' ? 'कुंजी' : 'KEYS'}</span>
+          </button>
 
           <div
             className="hidden items-center gap-2 border border-[#252a33] bg-[#0d0f13] px-3 py-2 font-mono-tabular text-[11px] tracking-[0.12em] sm:flex"

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchHealth, runSimulationApi } from './api/client'
+import { ApiKeyPanel } from './components/ApiKeyPanel'
 import { AvoidableLevers } from './components/AvoidableLevers'
 import { DisclaimerBanner } from './components/DisclaimerBanner'
 import { ExposureTimeline } from './components/ExposureTimeline'
@@ -43,6 +44,7 @@ export default function App() {
   const [health, setHealth] = useState<HealthStatus | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
+  const [showKeyPanel, setShowKeyPanel] = useState<boolean>(false)
 
   const executeSimulation = useCallback(
     async (opts: {
@@ -130,9 +132,23 @@ export default function App() {
         onToggleLanguage={handleToggleLanguage}
         health={health}
         baselineMode={result?.baseline.source_mode}
+        onToggleApiKeys={() => setShowKeyPanel((prev) => !prev)}
       />
 
       <main className="mx-auto w-full max-w-[1380px] flex-1 space-y-6 px-4 py-6 sm:px-6">
+        <ApiKeyPanel
+          language={language}
+          open={showKeyPanel}
+          onClose={() => setShowKeyPanel(false)}
+          onApplied={() => {
+            fetchHealth().then(setHealth).catch(() => null)
+            void executeSimulation({
+              text: rawText,
+              location: locationQuery,
+              lang: language,
+            })
+          }}
+        />
         {error && (
           <div
             role="alert"

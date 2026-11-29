@@ -28,6 +28,10 @@ coverage/
 # Archived reference folder (never stage)
 PWC5/
 
+# Large prebuilt Impeccable binaries
+.agent/skills/impeccable/scripts/bin/
+.gemini/skills/impeccable/scripts/bin/
+
 # OS / Editors
 .DS_Store
 Thumbs.db
