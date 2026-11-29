@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query
 
 from app.config import get_settings
 from app.schemas import SimulateRequest, SimulateResponse
@@ -15,8 +15,8 @@ router = APIRouter(prefix="/api", tags=["simulation"])
 
 
 @router.get("/health")
-async def health_check(request: Request) -> dict[str, object]:
-    """Return service status and honest provider configuration state."""
+async def health_check() -> dict[str, object]:
+    """Return service status and honest provider configuration state without leaking secrets."""
     settings = get_settings()
     return {
         "status": "nominal",
@@ -28,7 +28,6 @@ async def health_check(request: Request) -> dict[str, object]:
             "parser": settings.gemini_parse_model,
             "narrator": settings.gemini_narrate_model,
         },
-        "client": request.client.host if request.client else "unknown",
     }
 
 

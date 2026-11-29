@@ -1,4 +1,3 @@
-import { KeyRound } from 'lucide-react'
 import { UI_COPY } from '../i18n/copy'
 import type { HealthStatus, LanguageCode } from '../types/simulation'
 
@@ -7,7 +6,6 @@ interface TopBarProps {
   onToggleLanguage: (lang: LanguageCode) => void
   health: HealthStatus | null
   baselineMode?: 'google_air_quality' | 'regional_fallback'
-  onToggleApiKeys: () => void
 }
 
 export function TopBar({
@@ -15,7 +13,6 @@ export function TopBar({
   onToggleLanguage,
   health,
   baselineMode,
-  onToggleApiKeys,
 }: TopBarProps) {
   const t = UI_COPY[language]
   const isLive = baselineMode === 'google_air_quality' || Boolean(health?.maps_air_configured)
@@ -75,7 +72,7 @@ export function TopBar({
               type="button"
               onClick={() => onToggleLanguage('en')}
               aria-pressed={language === 'en'}
-              className={`min-h-[40px] cursor-pointer px-3 font-mono-tabular text-xs font-semibold tracking-wider transition-colors ${
+              className={`min-h-[44px] cursor-pointer px-3 font-mono-tabular text-xs font-semibold tracking-wider transition-colors ${
                 language === 'en'
                   ? 'bg-[#251a11] text-[#ffb259]'
                   : 'text-[#a1aab8] hover:text-[#f3f4f6]'
@@ -87,7 +84,7 @@ export function TopBar({
               type="button"
               onClick={() => onToggleLanguage('hi')}
               aria-pressed={language === 'hi'}
-              className={`min-h-[40px] cursor-pointer border-l border-[#252a33] px-3 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] cursor-pointer border-l border-[#252a33] px-3 text-xs font-semibold transition-colors ${
                 language === 'hi'
                   ? 'bg-[#251a11] text-[#ffb259]'
                   : 'text-[#a1aab8] hover:text-[#f3f4f6]'
@@ -97,19 +94,9 @@ export function TopBar({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleApiKeys}
-            className="hardware-btn-secondary inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 px-3 font-mono-tabular text-[11px] tracking-[0.12em] uppercase"
-            title="Configure optional Google Gemini & Air Quality API keys"
-          >
-            <KeyRound className="h-3.5 w-3.5 text-[#ffb259]" aria-hidden="true" />
-            <span className="hidden sm:inline">{language === 'hi' ? 'कुंजी' : 'KEYS'}</span>
-          </button>
-
           <div
             className="hidden items-center gap-2 border border-[#252a33] bg-[#0d0f13] px-3 py-2 font-mono-tabular text-[11px] tracking-[0.12em] sm:flex"
-            title={isLive ? 'Google Air Quality / Gemini active' : 'Deterministic fallback active'}
+            title={isLive ? 'Google Air Quality / Gemini active' : 'Deterministic demo baseline active'}
           >
             <span
               className={`h-2 w-2 rounded-full ${isLive ? 'bg-[#34d399]' : 'bg-[#ff8a2a]'}`}

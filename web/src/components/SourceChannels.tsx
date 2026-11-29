@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { UI_COPY } from '../i18n/copy'
 import type { LanguageCode, SourceContribution } from '../types/simulation'
 
@@ -12,19 +13,23 @@ export function SourceChannels({ language, sources }: SourceChannelsProps) {
   const t = UI_COPY[language]
   const radius = 50
   const circumference = 2 * Math.PI * radius
-  const segments = sources.reduce<Array<{ src: SourceContribution; segmentLength: number; offset: number; color: string }>>(
-    (acc, src, idx) => {
-      const prevTotal = acc.reduce((sum, item) => sum + item.segmentLength, 0)
-      const segmentLength = (src.share_percent / 100) * circumference
-      acc.push({
-        src,
-        segmentLength,
-        offset: -prevTotal,
-        color: SLICE_COLORS[idx % SLICE_COLORS.length],
-      })
-      return acc
-    },
-    [],
+  const segments = useMemo(
+    () =>
+      sources.reduce<Array<{ src: SourceContribution; segmentLength: number; offset: number; color: string }>>(
+        (acc, src, idx) => {
+          const prevTotal = acc.reduce((sum, item) => sum + item.segmentLength, 0)
+          const segmentLength = (src.share_percent / 100) * circumference
+          acc.push({
+            src,
+            segmentLength,
+            offset: -prevTotal,
+            color: SLICE_COLORS[idx % SLICE_COLORS.length],
+          })
+          return acc
+        },
+        [],
+      ),
+    [sources, circumference],
   )
 
   return (

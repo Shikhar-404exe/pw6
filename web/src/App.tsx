@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchHealth, runSimulationApi } from './api/client'
-import { ApiKeyPanel } from './components/ApiKeyPanel'
 import { AvoidableLevers } from './components/AvoidableLevers'
 import { DisclaimerBanner } from './components/DisclaimerBanner'
 import { ExposureTimeline } from './components/ExposureTimeline'
@@ -44,7 +43,6 @@ export default function App() {
   const [health, setHealth] = useState<HealthStatus | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
-  const [showKeyPanel, setShowKeyPanel] = useState<boolean>(false)
 
   const executeSimulation = useCallback(
     async (opts: {
@@ -127,28 +125,29 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-[#ffb259] focus:bg-[#090b0e] focus:px-4 focus:py-2 focus:font-mono-tabular focus:text-xs focus:text-[#ffb259]"
+      >
+        {language === 'hi' ? 'मुख्य सामग्री पर जाएं' : 'Skip to main telemetry'}
+      </a>
+
       <TopBar
         language={language}
         onToggleLanguage={handleToggleLanguage}
         health={health}
         baselineMode={result?.baseline.source_mode}
-        onToggleApiKeys={() => setShowKeyPanel((prev) => !prev)}
       />
 
-      <main className="mx-auto w-full max-w-[1380px] flex-1 space-y-6 px-4 py-6 sm:px-6">
-        <ApiKeyPanel
-          language={language}
-          open={showKeyPanel}
-          onClose={() => setShowKeyPanel(false)}
-          onApplied={() => {
-            fetchHealth().then(setHealth).catch(() => null)
-            void executeSimulation({
-              text: rawText,
-              location: locationQuery,
-              lang: language,
-            })
-          }}
-        />
+      <main id="main-content" className="mx-auto w-full max-w-[1380px] flex-1 space-y-6 px-4 py-6 sm:px-6">
+        <div className="sr-only" role="status" aria-live="polite">
+          {loading
+            ? t.runningBtn
+            : result
+              ? result.narrative.headline
+              : ''}
+        </div>
+
         {error && (
           <div
             role="alert"

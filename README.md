@@ -1,18 +1,23 @@
-# Worst-Case Air — Urban Winter Smog Pre-Mortem Simulator
+# Worst-Case Air — Urban Winter Smog Pre-Mortem Simulator (PromptWar Challenge 6)
 
-**Worst-Case Air** is a GenAI-powered urban air-quality pre-mortem assistant built for Google Prompt War Challenge 6. Families and Resident Welfare Associations (RWAs) describe their community in plain English or Hindi, inspect the **do-nothing / worst-case** winter smog trajectory first, and immediately unlock the **avoidable share** and top blame-free community levers.
+**Live Demo:** https://pw6-five.vercel.app
+
+**Worst-Case Air** is a GenAI-powered urban air-quality pre-mortem assistant built for **Google PromptWar Challenge 6 (Urban Air Quality Assistant)**. Families and Resident Welfare Associations (RWAs) describe their apartment society or street in plain English or Hindi (`हिन्दी`), inspect the **do-nothing / worst-case** winter smog outcome first, and immediately unlock the **avoidable share (%)**, top 3 low-emission levers, indoor air quality actions, and a side-by-side comparison (*Your Society* vs. *Same Size, Better Habits*).
+
+> **Core Architecture Rule:** The LLM **never invents numbers**. All PM2.5 uncertainty ranges, source shares, cigarette-equivalent approximations, tipping points, and lever reductions are computed deterministically from [`data/emission_factors.json`](data/emission_factors.json). Gemini (`google-genai` SDK) handles only structured natural-language parsing (`gemini-2.5-flash`) and grounded bilingual narration (`gemini-2.5-pro`).
 
 ---
 
-## Problem & Solution
+## Evaluation Focus Areas & Implementation Map
 
-During severe North Indian winter smog episodes, residents often feel helpless because air quality warnings report only city-wide averages without connecting neighborhood habits (DG sets, gate idling, courtyard wood/coal fires, indoor smoking, nearby construction) to personal daily exposure.
-
-**Worst-Case Air** flips the workflow into a blame-free **pre-mortem**:
-1. **Negative First (Do-Nothing Outlook):** Computes 24h combined PM2.5 uncertainty ranges (`µg/m³`), India CPCB AQI category, `~22 µg/m³ ≈ 1 cigarette/day` approximation, source-share percentages, tipping points (`Poor → Very Poor → Severe`), and a 30-day cumulative trajectory.
-2. **Then the Exit (Avoidable Share):** Reveals what percentage of the community load is avoidable, ranks the top 3 actionable levers, and compares **Your Society** side-by-side with **Same Size, Better Habits**.
-
-> **Core Architecture Rule:** The LLM **never invents numbers**. All PM2.5 ranges, shares, tipping gaps, and lever reductions are computed deterministically in Python from [`data/emission_factors.json`](data/emission_factors.json). Gemini (`google-genai` SDK) only parses natural language into validated JSON and narrates computed results in English or Hindi (`हिन्दी`).
+| Criterion | How It Is Addressed | Key Files |
+|---|---|---|
+| **Problem Statement Alignment** | Plain-language EN/HI community intake; negative-first do-nothing PM2.5 ranges; source-share donut; `~22 µg/m³ ≈ 1 cigarette` approximation; `Poor → Severe` tipping points; 30-day trajectory; mandatory avoidable share + top 3 levers + side-by-side compare; non-medical disclaimer | [`backend/app/services/emission_model.py`](backend/app/services/emission_model.py), [`web/src/engine/emissionModel.ts`](web/src/engine/emissionModel.ts), [`data/emission_factors.json`](data/emission_factors.json) |
+| **Code Quality** | Modular FastAPI services + typed Pydantic v2 schemas + strict TypeScript React components; single source of truth for emission factors; zero duplicated magic constants; versioned prompts in `/prompts` | [`backend/app/schemas.py`](backend/app/schemas.py), [`prompts/parse_scenario.v1.md`](prompts/parse_scenario.v1.md), [`prompts/narrate_premortem.v1.md`](prompts/narrate_premortem.v1.md) |
+| **Security** | Prompt-injection regex detection & input sanitization before LLM calls; Pydantic v2 field bounds (`max_length=2000`, non-negative counts); bounded sliding-window rate limiting (`429`); strict security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`); API keys strictly server-side via `X-Goog-Api-Key` / env vars (never in client storage or URLs) | [`backend/app/main.py`](backend/app/main.py), [`backend/app/services/parser_service.py`](backend/app/services/parser_service.py), [`vercel.json`](vercel.json), [`backend/tests/test_security.py`](backend/tests/test_security.py) |
+| **Efficiency** | `@lru_cache` on emission factors, prompts, and settings; shared pooled `httpx.AsyncClient` (`Limits(max_connections=20)`) with 10-minute TTL baseline cache; `useMemo` on SVG chart paths; lightweight Vite bundle (~92 kB gzipped JS) | [`backend/app/services/air_quality_service.py`](backend/app/services/air_quality_service.py), [`web/src/components/SourceChannels.tsx`](web/src/components/SourceChannels.tsx), [`web/src/components/ExposureTimeline.tsx`](web/src/components/ExposureTimeline.tsx) |
+| **Testing** | Backend unit/API/security tests (`pytest`, 15 tests) + `ruff`; frontend unit/UI tests (`vitest`) + `oxlint` + `tsc -b`; end-to-end & accessibility (`@playwright/test` + `@axe-core/playwright`) | [`backend/tests/`](backend/tests/), [`web/src/App.test.tsx`](web/src/App.test.tsx), [`web/src/engine/emissionModel.test.ts`](web/src/engine/emissionModel.test.ts), [`tests/e2e/smoke.spec.ts`](tests/e2e/smoke.spec.ts) |
+| **Accessibility** | Skip-to-main-telemetry link; `aria-live="polite"` status announcements; semantic landmarks & `aria-pressed` toggles; WCAG 2.1 AA high-contrast palette; `>=44px` mobile touch targets; `prefers-reduced-motion` support; automated `axe-core` audit (0 violations) | [`web/src/App.tsx`](web/src/App.tsx), [`web/src/index.css`](web/src/index.css), [`web/src/components/TopBar.tsx`](web/src/components/TopBar.tsx) |
 
 ---
 
@@ -23,22 +28,12 @@ flowchart LR
     U["User Plain Text (EN / HI)"] --> P["Gemini Fast Parser\n(gemini-2.5-flash + JSON Schema)\n+ Prompt-Injection Guardrails"]
     P -->|Missing critical fields?| F["Follow-Up Drawer\n(City / Flats / Vehicles)"]
     P --> G["Google Maps Geocoding / Places\n+ Google Air Quality API\n(Local Ambient Baseline)"]
-    P --> M["Deterministic Python Emission Model\n(data/emission_factors.json)"]
+    P --> M["Deterministic Emission Model\n(data/emission_factors.json)"]
     G --> M
     M --> N["Gemini Grounded Narrator\n(gemini-2.5-pro · EN / हिन्दी)"]
     M --> UI["React + Vite Telemetry UI\n(VECTRA Dark-Amber Chassis)"]
     N --> UI
 ```
-
----
-
-## Tech Stack
-
-- **LLM (`google-genai` SDK / Optional Live Keys):** `gemini-2.5-flash` (structured JSON parsing) + `gemini-2.5-pro` (bilingual grounded narration), with full deterministic fallback for zero-config demo simulation.
-- **Location & Baseline:** Google Maps Platform (Geocoding + Places Autocomplete) & Google Air Quality API (`currentConditions:lookup`), with labeled regional winter fallback.
-- **Backend:** Python 3.12+ / FastAPI / Pydantic v2 with sliding-window rate limiting.
-- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4 (custom SVG donut, 30-day exposure chart, CPCB AQI spectrum, Nixie-inspired telemetry readout, 3 demo presets, `EN / हिन्दी` toggle).
-- **Hosting:** **Vercel** (`web/dist` via `vercel.json`), mirroring `PWC5`'s `web/` + `backend/` + `docs/` layout.
 
 ---
 
@@ -52,15 +47,15 @@ pw6/
 │   └── narrate_premortem.v1.md    # Versioned bilingual grounded narrator prompt
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                # FastAPI app, rate limiter, SPA static serving
+│   │   ├── main.py                # FastAPI app, security headers, rate limiter, SPA serving
 │   │   ├── config.py              # Env-based settings (never hardcodes keys)
-│   │   ├── schemas.py             # Pydantic v2 contracts
+│   │   ├── schemas.py             # Pydantic v2 contracts & validation
 │   │   ├── routers/simulate.py    # /api/health, /api/factors, /api/places/autocomplete, /api/simulate
 │   │   └── services/              # emission_model.py, parser_service.py, air_quality_service.py, narrator_service.py
-│   └── tests/                     # pytest unit & API tests
-├── web/                           # React + TypeScript + Vite + Tailwind v4 UI + browser demo engine
+│   └── tests/                     # test_emission_model.py, test_parser_guardrails.py, test_api.py, test_security.py
+├── web/                           # React 19 + TypeScript + Vite + Tailwind v4 UI + deterministic demo engine
 ├── tests/e2e/smoke.spec.ts        # Playwright + @axe-core/playwright accessibility & responsive checks
-├── vercel.json                    # Vercel Vite build & SPA rewrite config
+├── vercel.json                    # Vercel Vite build, security headers & SPA rewrite config
 └── docs/demo-script.md            # 2-minute live walkthrough script
 ```
 
@@ -68,14 +63,14 @@ pw6/
 
 ## Local Setup & Verification
 
-### 1. Configure Environment
+### 1. Environment Configuration
 ```powershell
 Copy-Item .env.example .env
-# Optional: fill GEMINI_API_KEY and GOOGLE_MAPS_API_KEY in .env
+# Optional: set GEMINI_API_KEY and GOOGLE_MAPS_API_KEY in .env
 # Without keys, the app runs honestly in deterministic/regional-fallback mode.
 ```
 
-### 2. Backend (FastAPI + Pytest + Ruff)
+### 2. Backend Tests & Linting (`pytest` + `ruff`)
 ```powershell
 python -m venv backend\.venv
 .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
@@ -85,7 +80,7 @@ Push-Location backend
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-### 3. Frontend (React + Vite + Vitest + Oxlint)
+### 3. Frontend Build, Lint & Unit Tests (`oxlint` + `tsc` + `vitest`)
 ```powershell
 Push-Location web
 npm install
@@ -95,7 +90,7 @@ npm run test
 npm run dev
 ```
 
-### 4. End-to-End & Accessibility (Playwright + axe-core)
+### 4. End-to-End & Accessibility (`Playwright` + `axe-core`)
 ```powershell
 npm install
 npx playwright test
@@ -105,22 +100,11 @@ npx playwright test
 
 ## Deploy to Vercel
 
-`pw6` mirrors `PWC5`'s `web/` + `backend/` + `docs/` structure and deploys directly to **Vercel** via [`vercel.json`](vercel.json):
+[`vercel.json`](vercel.json) builds `web/` (`cd web && npm install && npm run build`) and serves `web/dist` with SPA rewrites and security headers:
 
 ```powershell
-# Deploy production build to Vercel
 npx vercel --prod --yes
 ```
-
-- **Build command:** `cd web && npm install && npm run build`
-- **Output directory:** `web/dist`
-- **Demo Simulation Mode:** Runs zero-config using the deterministic model from [`data/emission_factors.json`](data/emission_factors.json) and 3 interactive demo presets, plus optional session-only `GEMINI_API_KEY` / `GOOGLE_MAPS_API_KEY` support in the UI.
-
----
-
-## Demo Script
-
-See [`docs/demo-script.md`](docs/demo-script.md) for the step-by-step 2-minute demo flow.
 
 ---
 

@@ -1,5 +1,4 @@
 import {
-  getBrowserApiKeys,
   placeSuggestionsBrowser,
   runSimulationBrowserPipeline,
 } from '../engine/browserServices'
@@ -27,17 +26,15 @@ async function isJsonBackendAvailable(): Promise<boolean> {
 }
 
 export async function fetchHealth(): Promise<HealthStatus> {
-  const hasBackend = await isJsonBackendAvailable()
-  if (hasBackend) {
+  if (await isJsonBackendAvailable()) {
     const res = await fetch('/api/health')
     if (res.ok) return res.json() as Promise<HealthStatus>
   }
-  const { geminiKey, mapsKey } = getBrowserApiKeys()
   return {
     status: 'nominal',
-    service: 'worst-case-air-spa',
-    gemini_configured: Boolean(geminiKey),
-    maps_air_configured: Boolean(mapsKey),
+    service: 'worst-case-air-demo',
+    gemini_configured: false,
+    maps_air_configured: false,
     firestore_enabled: false,
     models: {
       parser: 'gemini-2.5-flash',
@@ -57,7 +54,7 @@ export async function fetchPlaceSuggestions(query: string): Promise<PlaceSuggest
         return data.suggestions ?? []
       }
     } catch {
-      // fall through to browser suggestions
+      // Fall back cleanly to static suggestions
     }
   }
   return placeSuggestionsBrowser(query)

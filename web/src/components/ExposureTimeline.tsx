@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { UI_COPY } from '../i18n/copy'
 import type { LanguageCode, TimelinePoint } from '../types/simulation'
 
@@ -13,21 +14,22 @@ export function ExposureTimeline({ language, timeline }: ExposureTimelineProps) 
   const padX = 28
   const padY = 20
 
-  const maxVal = Math.max(
-    300,
-    ...timeline.map((p) => p.do_nothing_pm25_high),
-  )
+  const { maxVal, doNothingPath, avoidablePath } = useMemo(() => {
+    const computedMax = Math.max(300, ...timeline.map((p) => p.do_nothing_pm25_high))
+    const xFn = (day: number) => padX + ((day - 1) / 29) * (width - padX * 2)
+    const yFn = (val: number) => height - padY - (val / computedMax) * (height - padY * 2)
+    return {
+      maxVal: computedMax,
+      doNothingPath: timeline
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFn(p.day).toFixed(1)} ${yFn(p.do_nothing_pm25_mid).toFixed(1)}`)
+        .join(' '),
+      avoidablePath: timeline
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFn(p.day).toFixed(1)} ${yFn(p.avoidable_pm25_mid).toFixed(1)}`)
+        .join(' '),
+    }
+  }, [timeline])
 
-  const toX = (day: number) => padX + ((day - 1) / 29) * (width - padX * 2)
   const toY = (val: number) => height - padY - (val / maxVal) * (height - padY * 2)
-
-  const doNothingPath = timeline
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(p.day).toFixed(1)} ${toY(p.do_nothing_pm25_mid).toFixed(1)}`)
-    .join(' ')
-
-  const avoidablePath = timeline
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(p.day).toFixed(1)} ${toY(p.avoidable_pm25_mid).toFixed(1)}`)
-    .join(' ')
 
   const last = timeline[timeline.length - 1]
 
