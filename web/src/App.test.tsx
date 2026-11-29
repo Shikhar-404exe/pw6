@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 describe('Worst-Case Air App', () => {
-  it('renders telemetry, preset buttons, quick-fill controls, and bilingual toggle', async () => {
+  it('renders telemetry, switches demo presets, toggles quick-fill, and translates to Hindi', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -19,6 +19,11 @@ describe('Worst-Case Air App', () => {
     expect(screen.getByRole('heading', { name: /EVERY BREATH LEAVES EVIDENCE/i })).toBeTruthy()
     expect(await screen.findByRole('button', { name: /RUN PRE-MORTEM/i })).toBeTruthy()
     expect(await screen.findByRole('heading', { name: /AVOIDABLE EXIT:/i })).toBeTruthy()
+
+    // Click Clean Habits preset and verify location updates
+    fireEvent.click(screen.getByRole('button', { name: /CLEAN HABITS MODEL/i }))
+    const locInput = screen.getByLabelText(/City \/ Locality/i) as HTMLInputElement
+    expect(locInput.value).toBe('Noida Sector 62')
 
     // Toggle quick-fill parameter controls
     fireEvent.click(screen.getByRole('button', { name: /QUICK-FILL PARAMETERS/i }))

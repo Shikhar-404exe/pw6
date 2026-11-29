@@ -6,10 +6,11 @@ import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import RequestResponseEndpoint
 
 from app.config import ROOT_DIR, get_settings
 from app.routers.simulate import router as simulate_router
@@ -46,7 +47,10 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def security_and_rate_limit_middleware(request: Request, call_next):
+async def security_and_rate_limit_middleware(
+    request: Request,
+    call_next: RequestResponseEndpoint,
+) -> Response:
     """Enforce per-IP rate limits on simulation POSTs and attach standard security headers."""
     if request.url.path == "/api/simulate" and request.method == "POST":
         client_ip = request.client.host if request.client else "unknown"

@@ -6,7 +6,7 @@ import json
 import logging
 import re
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -158,7 +158,7 @@ def _rule_fallback_parse(
     )
 
 
-def _get_genai_client():
+def _get_genai_client() -> Any:
     """Instantiate google-genai Client for AI Studio or Vertex AI when configured."""
     settings = get_settings()
     if not settings.gemini_api_key and not settings.google_genai_use_vertexai:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 LanguageCode = Literal["en", "hi"]
 
@@ -33,7 +33,11 @@ class ScenarioInput(BaseModel):
 
     @field_validator("construction_intensity")
     @classmethod
-    def sync_construction(cls, v: Literal["none", "moderate", "heavy"], info) -> str:
+    def sync_construction(
+        cls,
+        v: Literal["none", "moderate", "heavy"],
+        info: ValidationInfo,
+    ) -> Literal["none", "moderate", "heavy"]:
         if info.data.get("construction_nearby") and v == "none":
             return "moderate"
         return v

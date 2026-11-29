@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 
 from app.config import get_settings
-from app.schemas import SimulateRequest, SimulateResponse
+from app.schemas import ParsedScenarioResult, SimulateRequest, SimulateResponse
 from app.services.air_quality_service import autocomplete_places, fetch_air_baseline
 from app.services.emission_model import load_emission_factors, run_simulation
 from app.services.narrator_service import narrate_simulation
@@ -48,8 +48,6 @@ async def places_autocomplete(q: str = Query(..., min_length=2, max_length=120))
 async def simulate_air_quality(payload: SimulateRequest) -> SimulateResponse:
     """Parse natural-language scenario -> fetch local AQI -> run deterministic model -> narrate."""
     if payload.scenario_override is not None:
-        from app.schemas import ParsedScenarioResult
-
         parsed = ParsedScenarioResult(
             scenario=payload.scenario_override,
             missing_critical_fields=[],

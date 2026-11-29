@@ -82,3 +82,23 @@ def test_cpcb_aqi_categories() -> None:
     assert pm25_to_cpcb_aqi(105.0, factors)[1] == "Poor"
     assert pm25_to_cpcb_aqi(190.0, factors)[1] == "Very Poor"
     assert pm25_to_cpcb_aqi(290.0, factors)[1] == "Severe"
+    aqi_extreme, cat_extreme, _ = pm25_to_cpcb_aqi(700.0, factors)
+    assert cat_extreme == "Severe"
+    assert aqi_extreme > 500
+
+
+def test_heavy_construction_and_unclean_cooking_increase_exposure() -> None:
+    baseline = _sample_baseline(110.0)
+    base_res = run_simulation(ScenarioInput(flats_count=30, cars_count=20), baseline)
+    heavy_res = run_simulation(
+        ScenarioInput(
+            flats_count=30,
+            cars_count=20,
+            construction_nearby=True,
+            construction_intensity="heavy",
+            cooking_clean_fuel=False,
+        ),
+        baseline,
+    )
+    assert heavy_res.combined_pm25.mid > base_res.combined_pm25.mid
+    assert heavy_res.indoor_pm25.mid > base_res.indoor_pm25.mid
