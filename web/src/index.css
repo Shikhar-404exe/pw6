@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+:root {
+  --bg-void: #07080a;
+  --bg-panel: #0d0f13;
+  --bg-panel-elevated: #14171d;
+  --border-hairline: #252a33;
+  --border-strong: #373f4d;
+  --text-primary: #f3f4f6;
+  --text-secondary: #a1aab8;
+  --text-muted: #788292;
+  --amber-glow: #ff8a2a;
+  --amber-bright: #ffb259;
+  --amber-dim: rgba(255, 138, 42, 0.14);
+  --amber-border: rgba(255, 138, 42, 0.5);
+  --danger-severe: #f87171;
+  --nominal-green: #34d399;
+  --nominal-dim: rgba(52, 211, 153, 0.12);
+
+  --font-display: 'Barlow Condensed', 'Noto Sans Devanagari', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(circle at 75% 18%, rgba(255, 138, 42, 0.08), transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(52, 211, 153, 0.03), transparent 42%);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--amber-glow);
+  color: #07080a;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* VECTRA hardware chassis panel with subtle corner ticks */
+.instrument-panel {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+}
+
+.instrument-panel::before,
+.instrument-panel::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--border-strong);
+  pointer-events: none;
+}
+
+.instrument-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border-strong);
+}
+
+.instrument-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-strong);
+}
+
+/* Nixie vacuum-tube housing */
+.nixie-tube {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 138, 42, 0.22), rgba(14, 10, 8, 0.96) 72%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 178, 89, 0.04) 0px,
+      rgba(255, 178, 89, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  border: 1px solid #35271d;
+  border-radius: 10px 10px 4px 4px;
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.85),
+    0 6px 20px rgba(0, 0, 0, 0.6);
+}
+
+.nixie-numeral {
+  color: var(--amber-bright);
+  text-shadow: 0 2px 14px rgba(255, 138, 42, 0.55);
+}
+
+/* Hardware framed amber CTA button */
+.hardware-btn-primary {
+  background: linear-gradient(180deg, #1b1410 0%, #110d0a 100%);
+  border: 1px solid var(--amber-border);
+  color: var(--amber-bright);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.hardware-btn-primary:hover:not(:disabled) {
+  border-color: var(--amber-bright);
+  background: linear-gradient(180deg, #281b12 0%, #16100b 100%);
+}
+
+.hardware-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hardware-btn-secondary {
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.hardware-btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--amber-bright);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

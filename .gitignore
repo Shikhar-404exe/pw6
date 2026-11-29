@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Web
+node_modules/
+web/dist/
+web/dist-ssr/
+*.local
+
+# Env & Secrets (NEVER commit keys)
+.env
+.env.*
+!.env.example
+*.json.key
+service-account*.json
+
+# Testing & Reports
+playwright-report/
+test-results/
+coverage/
+.coverage
+
+# Archived reference folder (never stage)
+PWC5/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

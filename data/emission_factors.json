@@ -1,0 +1,120 @@
+{
+  "version": "1.0.0",
+  "cigarette_equivalence": {
+    "pm25_ug_m3_per_cigarette": 22.0,
+    "label": "~22 µg/m³ 24h PM2.5 ≈ 1 cigarette/day (approximation)",
+    "citation": "Berkeley Earth (Muller & Muller, 2015) air-pollution-to-cigarette equivalence heuristic",
+    "assumption": false,
+    "note": "Population-level mortality risk approximation, not a literal chemical equivalence or medical diagnosis."
+  },
+  "aqi_breakpoints_pm25_cpcb": [
+    { "category": "Good", "category_hi": "अच्छा", "pm25_min": 0, "pm25_max": 30, "aqi_min": 0, "aqi_max": 50 },
+    { "category": "Satisfactory", "category_hi": "संतोषजनक", "pm25_min": 30.01, "pm25_max": 60, "aqi_min": 51, "aqi_max": 100 },
+    { "category": "Moderate", "category_hi": "मध्यम", "pm25_min": 60.01, "pm25_max": 90, "aqi_min": 101, "aqi_max": 200 },
+    { "category": "Poor", "category_hi": "खराब", "pm25_min": 90.01, "pm25_max": 120, "aqi_min": 201, "aqi_max": 300 },
+    { "category": "Very Poor", "category_hi": "बहुत खराब", "pm25_min": 120.01, "pm25_max": 250, "aqi_min": 301, "aqi_max": 400 },
+    { "category": "Severe", "category_hi": "गंभीर", "pm25_min": 250.01, "pm25_max": 500, "aqi_min": 401, "aqi_max": 500 }
+  ],
+  "exposure_weighting": {
+    "indoor_hours_per_day": 16,
+    "outdoor_hours_per_day": 8,
+    "ambient_infiltration_ratio_low": 0.55,
+    "ambient_infiltration_ratio_high": 0.78,
+    "citation": "Typical naturally-ventilated urban apartment winter infiltration estimate",
+    "assumption": true
+  },
+  "fallback_regional_baseline": {
+    "value": 115.0,
+    "low": 90.0,
+    "high": 145.0,
+    "unit": "µg/m³",
+    "citation": "Illustrative North Indian winter urban PM2.5 baseline when live Google Air Quality API is unconfigured or unavailable",
+    "assumption": true
+  },
+  "sources": {
+    "vehicles": {
+      "id": "vehicles",
+      "label_en": "Vehicles & Idling",
+      "label_hi": "वाहन और आइडलिंग",
+      "value": 0.72,
+      "low": 0.45,
+      "high": 1.10,
+      "unit": "µg/m³ outdoor increment per active vehicle normalized to 30-flat society footprint",
+      "citation": "Community-scale street-canyon dispersion assumption for cold-start/idling passenger vehicles",
+      "assumption": true,
+      "avoidable_fraction": 0.55,
+      "lever_en": "Enforce a zero-idling gate policy, carpool school/office runs, and shift short trips to EV/cycling",
+      "lever_hi": "गेट पर ज़ीरो-आइडलिंग नियम लागू करें, स्कूल/ऑफिस कारपूलिंग करें और छोटी दूरी के लिए EV/साइकिल अपनाएं"
+    },
+    "dg_sets": {
+      "id": "dg_sets",
+      "label_en": "Diesel Generators (DG)",
+      "label_hi": "डीजल जनरेटर (DG सेट)",
+      "value": 14.5,
+      "low": 9.0,
+      "high": 22.0,
+      "unit": "µg/m³ outdoor increment per active society DG set (assuming ~3-4h winter backup/day)",
+      "citation": "Box-model dispersion assumption for medium residential DG sets without retrofit emission control",
+      "assumption": true,
+      "avoidable_fraction": 0.75,
+      "lever_en": "Transition backup power to battery-inverter/solar hybrid or mandate RECD/dual-fuel retrofits on DG sets",
+      "lever_hi": "बैकअप बिजली को बैटरी-इन्वर्टर/सोलर हाइब्रिड पर शिफ्ट करें या DG सेट पर RECD/डुअल-फ्यूल किट लगाएं"
+    },
+    "indoor_smoking": {
+      "id": "indoor_smoking",
+      "label_en": "Indoor Tobacco Smoke",
+      "label_hi": "घर के अंदर धूम्रपान",
+      "value": 42.0,
+      "low": 25.0,
+      "high": 65.0,
+      "unit": "µg/m³ indoor PM2.5 increment per smoking household (community-averaged by indoor-smoking prevalence)",
+      "citation": "Published indoor tobacco PM2.5 range in residential rooms (WHO / Repace indoor SHS studies); community averaging is modeled",
+      "assumption": false,
+      "avoidable_fraction": 0.95,
+      "lever_en": "Designate smoke-free indoor zones and ventilated outdoor corners away from windows and air shafts",
+      "lever_hi": "घरों के अंदर पूर्ण धूम्रपान-मुक्त क्षेत्र बनाएं और खिड़कियों/एयर शाफ्ट से दूर हवादार स्थान तय करें"
+    },
+    "biomass_heating": {
+      "id": "biomass_heating",
+      "label_en": "Wood / Coal / Waste Burning",
+      "label_hi": "लकड़ी / कोयला / कचरा जलाना",
+      "value": 18.0,
+      "low": 11.0,
+      "high": 28.0,
+      "unit": "µg/m³ combined local PM2.5 increment per active wood/coal fire or guard bonfire",
+      "citation": "Residential solid-fuel & open-burning emission dispersion assumption for dense apartment courtyards",
+      "assumption": true,
+      "avoidable_fraction": 0.90,
+      "lever_en": "Replace open wood/coal bonfires (including security guard heaters) with electric oil/radiant heaters and warm gear",
+      "lever_hi": "खुली लकड़ी/कोयले की आग (गार्ड हीटर सहित) की जगह इलेक्ट्रिक हीटर और गर्म जैकेट उपलब्ध कराएं"
+    },
+    "construction_dust": {
+      "id": "construction_dust",
+      "label_en": "Adjacent Construction Dust",
+      "label_hi": "निर्माण कार्य की धूल",
+      "value": 24.0,
+      "low": 14.0,
+      "high": 38.0,
+      "unit": "µg/m³ local PM2.5 fine-fraction increment from nearby active unmitigated construction",
+      "citation": "Coarse-to-fine PM2.5 fraction assumption for adjacent urban construction sites",
+      "assumption": true,
+      "avoidable_fraction": 0.60,
+      "lever_en": "Coordinate green-net barriers, twice-daily water sprinkling, and HEPA/DIY box-fan filtration on windward flats",
+      "lever_hi": "ग्रीन-नेट बैरियर, दिन में दो बार पानी का छिड़काव, और हवा की दिशा वाले फ्लैट्स में HEPA/DIY एयर प्यूरीफायर चलाएं"
+    },
+    "regional_baseline": {
+      "id": "regional_baseline",
+      "label_en": "Regional Winter Baseline",
+      "label_hi": "क्षेत्रीय सर्दी का बेसलाइन",
+      "value": 1.0,
+      "low": 0.85,
+      "high": 1.15,
+      "unit": "multiplier on local ambient PM2.5 from Google Air Quality API (or regional winter fallback)",
+      "citation": "Google Air Quality API current conditions when available; regional winter uncertainty band applied",
+      "assumption": false,
+      "avoidable_fraction": 0.15,
+      "lever_en": "Seal window drafts during peak evening inversion hours (6 PM–10 AM) and run indoor recirculation filtration",
+      "lever_hi": "शाम और सुबह के पीक स्मॉग घंटों (6 PM–10 AM) में खिड़कियां सील रखें और इनडोर एयर फिल्ट्रेशन चलाएं"
+    }
+  }
+}
